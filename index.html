@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Family Christmas Bingo</title>
+<meta name="description" content="Bingo for a family Christmas. Open the page, get your own card, tap squares as they happen.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;600&family=Oleo+Script:wght@700&display=swap">
+<style>
+:root{color-scheme:light;--berry:#8d1237;--deep:#4d0a26;--snow:#fff;--ink:#3b0a1e;--blush:#fbe3e6;--gold:#ffd166;--pine:#14513f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--snow);color:var(--ink);font:17px/1.5 Barlow,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Oleo Script",Georgia,serif;line-height:1.05;margin:0}
+button{font:600 17px Barlow,"Segoe UI",sans-serif;min-height:44px;padding:8px 18px;border-radius:99px;border:2px solid var(--berry);background:#fff;color:var(--berry);cursor:pointer}
+button.main{background:var(--berry);color:#fff}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--pine);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:linear-gradient(#0e3529,#1c5a45);color:#fff;text-align:center;padding-top:22px;overflow:hidden}
+h1{font-size:clamp(34px,7vw,52px);padding-inline:16px}
+header p{margin:6px auto 0;padding-inline:16px;max-width:36em}
+header svg{display:block;width:max(100%,780px);margin-left:50%;transform:translateX(-50%);margin-top:4px}
+.k{transform-box:fill-box;transform-origin:50% 100%;animation:sway 1.6s ease-in-out infinite alternate}
+.k.b{animation-delay:-.8s;animation-duration:1.3s}
+@keyframes sway{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+</style>
+<header>
+<h1>Family Christmas Bingo</h1>
+<p>Tap a square when it happens, and may the best elf win.</p>
+<svg viewBox="0 0 1200 290" role="img" aria-label="A family gathered around a Christmas tree while seven children run laps past a pile of presents">
+<path d="M0 205H1200V291H0Z" fill="#b97a4a"/><path d="M0 199h1200v9H0Z" fill="#fff3e0"/>
+<path d="M0 236H1200M0 264H1200M90 208v28M350 236v28M860 208v28M1090 236v28M190 264v26M1000 264v26" stroke="#a5683b" stroke-width="2"/>
+<ellipse cx="600" cy="252" rx="345" ry="34" fill="#8d1237"/><ellipse cx="600" cy="252" rx="325" ry="28" fill="none" stroke="#ffd166" stroke-width="3"/>
+<g id="room"></g><g id="kids"></g>
+</svg>
+</header>
+
+<style>
+main{max-width:760px;margin:auto;padding:10px 10px 36px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+fieldset{border:0;margin:0;padding:4px;display:flex;background:var(--blush);border-radius:99px}
+legend{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+fieldset label{position:relative;display:grid;place-items:center;min-height:44px;padding:0 15px;border-radius:99px;font-weight:600;cursor:pointer}
+fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+fieldset label:has(:checked){background:var(--berry);color:#fff}
+fieldset label:has(:focus-visible){outline:3px solid var(--pine);outline-offset:2px}
+#status{text-align:center;font-weight:600;margin:10px 0;min-height:1.5em}
+#board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:var(--berry);padding:7px;border-radius:16px;box-shadow:0 7px 0 var(--deep)}
+#board button{position:relative;aspect-ratio:1;min-height:84px;width:100%;border:0;border-radius:9px;padding:3px;background:#fff;color:var(--ink);font:600 clamp(13px,3.1vw,20px)/1.08 "Barlow Condensed","Arial Narrow",sans-serif;display:grid;place-items:center;text-align:center;overflow:hidden;touch-action:manipulation;transition:background .15s}
+#board button span{position:relative;text-wrap:balance}
+#board button:hover{background:var(--blush)}
+#board button[aria-pressed=true]{background:#1f7a4d;color:#fff}
+#board button[aria-pressed=true]::before{content:"";position:absolute;inset:6%;border:2px dashed #ffffff8c;border-radius:50%}
+#board button.free{background:var(--pine);color:#fff}
+#board button.free::before{display:none}
+#board button.win{background:var(--gold);color:var(--ink)}
+#board button.win::before{border-color:#8d123780}
+#board button:focus-visible{outline:4px solid var(--pine);outline-offset:-4px}
+.free svg{display:block;width:46%;margin:0 auto 2px}
+#actions{margin-top:22px}
+</style>
+<main>
+<div class="bar"><fieldset id="goal"><legend>How to win</legend>
+<label><input type="radio" name="goal" id="g-line" value="line" checked>Line</label>
+<label><input type="radio" name="goal" id="g-corners" value="corners">Four corners</label>
+<label><input type="radio" name="goal" id="g-full" value="full">Full card</label></fieldset></div>
+<p id="status" role="status"></p>
+<div id="board" role="group" aria-label="Your bingo card"></div>
+<div class="bar" id="actions"><button class="main" id="new">New card</button><button id="clear">Clear marks</button><button id="undo" disabled>Undo</button></div>
+</main>
+
+<style>
+section{background:var(--pine);color:#fff;padding:32px 16px 40px}
+section>div{max-width:740px;margin:auto}
+h2{font-size:32px}
+section ul{padding-left:1.2em;margin:12px 0 0}
+section li{margin:6px 0}
+</style>
+<section><div><h2>House rules</h2>
+<ul><li>Everyone opens the same link and gets a different card. Yours is saved on this device.</li>
+<li>Call it out when you mark it. If the room disagrees, majority rules.</li>
+<li>No making it happen on purpose. That includes throwing things.</li>
+<li>First to hit the goal shouts bingo, even if it's not their turn to open.</li></ul></div></section>
+
+<style>
+dialog{border:0;border-radius:22px;padding:30px 24px;max-width:min(400px,calc(100vw - 32px));text-align:center;background:#fff;color:var(--ink);box-shadow:0 8px 0 var(--deep)}
+dialog::backdrop{background:#4d0a26c9}
+dialog h2{font-size:56px;color:var(--berry)}
+dialog p{font-size:18px}
+#flakes i{position:fixed;top:-12px;width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #d9546a55;animation:fall 3.5s linear both;pointer-events:none}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+@media (prefers-reduced-motion:reduce){#flakes{display:none}}
+</style>
+<dialog id="won" aria-labelledby="wt"><div id="flakes" aria-hidden="true"></div><h2 id="wt">Bingo!</h2><p id="wm"></p>
+<div class="bar"><button class="main" id="again">New card</button><button id="keep">Keep playing</button></div></dialog>
+
+<script>
+{
+const T=["“Wait, whose turn is it?”","“Who is this one for?”","“I can return it if you don't like it”","“I bought it in both sizes”","“Oh, you shouldn't have!”","Presents hit hour two","Someone opens out of turn","Mystery gift, no tag","Two people bought the same gift","Small gift, giant box","Someone saves the bows","Gift lost in the wrapping paper","Bathroom break stops the circle","One last present behind the tree","All 7 kids in one photo","Kid opens someone else's gift","“No throwing things!”","Toy needs batteries, nobody has any","Kids put on a show","Tears over a toy","Something gets spilled","Bloody Mary before noon","Bloody Mary refill","“When are we eating?”","Too full from appetizers","Kid begs for a snack","Oven timer ignored","Someone hovers in the kitchen","Dinner after 9pm","“Must Be Santa” gets sung","Wrong words to “Must Be Santa”","“Must Be Santa” encore","Same family story, again","Group photo takes 10 tries","Matching pajamas","Someone dozes off at dinner","Grammy gives a big hug"];
+const WON=["That win was all wrapped up.","You've got the gift.","Bow down to the bingo champ.","Yule be bragging about this until dinner.","Now, whose turn is it?"];
+const KEY="family-christmas-bingo",$=i=>document.getElementById(i);
+let s=null,past=[];
+const deal=()=>{const a=T.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}const c=a.slice(0,24);c.splice(12,0,-1);return c};
+const fresh=goal=>({card:deal(),on:[12],goal:goal||"line"});
+const ok=d=>d&&Array.isArray(d.card)&&d.card.length===25&&d.card.every((n,i)=>i===12?n===-1:Number.isInteger(n)&&!!T[n])&&Array.isArray(d.on)&&["line","corners","full"].includes(d.goal);
+const R=[0,1,2,3,4],LINES=[...R.map(r=>R.map(c=>r*5+c)),...R.map(c=>R.map(r=>r*5+c)),R.map(i=>i*6),R.map(i=>i*4+4)];
+const sets=()=>s.goal==="line"?LINES:s.goal==="corners"?[[0,4,20,24]]:[[...Array(25).keys()]];
+const wins=()=>sets().filter(l=>l.every(i=>s.on.includes(i)));
+const FREE='<span><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M26 50h8v9h-8Z" fill="#c98a55"/><path d="M30 8L43 24H37L49 38H42L54 52H6L18 38H11L23 24H17Z" fill="#7cc49a"/><path d="M20 28Q30 34 39 27M14 43Q30 50 45 41" stroke="#fff" stroke-width="2.5" fill="none"/><path d="M30 0l2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.5-4.2 6.1-.7Z" fill="#ffd166" stroke="#fff"/><g fill="#d63a57"><circle cx="30" cy="24" r="3"/><circle cx="24" cy="38" r="3"/><circle cx="37" cy="37" r="3"/><circle cx="17" cy="49" r="3"/><circle cx="31" cy="50" r="3"/><circle cx="44" cy="48" r="3"/></g></svg>Merry Christmas!</span>';
+$("board").innerHTML=R.flatMap(r=>R.map(c=>`<button id="sq-${r*5+c}" data-i="${r*5+c}"></button>`)).join("");
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+function draw(){
+  const w=wins(),hit=new Set(w.flat());
+  for(const b of $("board").children){const i=+b.dataset.i;
+    b.innerHTML=i===12?FREE:`<span>${T[s.card[i]]}</span>`;
+    b.setAttribute("aria-pressed",s.on.includes(i));
+    b.className=(i===12?"free ":"")+(hit.has(i)?"win":"")}
+  $("g-"+s.goal).checked=true;
+  $("undo").disabled=!past.length;$("clear").disabled=s.on.length<2;
+  const left=Math.min(...sets().map(l=>l.filter(i=>!s.on.includes(i)).length));
+  $("status").textContent=!left?(w.length>1?`Bingo! ${w.length} lines and counting.`:"Bingo!"):left===1?"One square away. Watch closely.":`${left} squares to go`;
+  save();
+}
+function change(f){const before=wins().length;past.push(JSON.stringify(s));if(past.length>50)past.shift();f();draw();
+  if(!before&&wins().length){$("wm").textContent=WON[Math.floor(Math.random()*WON.length)];
+    $("flakes").innerHTML=Array.from({length:36},()=>`<i style="left:${Math.random()*100}%;animation-delay:${Math.random()*2}s"></i>`).join("");
+    if(!$("won").open)$("won").showModal()}}
+const newCard=()=>{$("won").close();change(()=>{s=fresh(s.goal)})};
+$("board").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;if(i===12)return;
+  change(()=>{s.on=s.on.includes(i)?s.on.filter(x=>x!==i):[...s.on,i]})};
+$("goal").onchange=e=>change(()=>{s.goal=e.target.value});
+$("new").onclick=$("again").onclick=newCard;
+$("keep").onclick=()=>$("won").close();
+$("clear").onclick=()=>change(()=>{s.on=[12]});
+$("undo").onclick=()=>{if(past.length){s=JSON.parse(past.pop());draw()}};
+
+// Each kid stands with feet near 0,0. arms and legs are lists of joints.
+const limb=(a,c,w)=>`<polyline points="${a.map(q=>q.join()).join(" ")}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const kid=(x,y,o)=>{const[la,ra]=o.arms,end=a=>a[a.length-1],mit=a=>`<circle cx="${end(a)[0]}" cy="${end(a)[1]}" r="6" fill="${o.trim}"/>`;
+  const foot=(a,d=1)=>{const[u,v]=end(a);return`<path d="M${u-5} ${v-7}h9q8 1 8 8h-17Z" fill="#3b0a1e"/>`+(o.skate?`<path d="M${u-8} ${v+5}h20q4 0 5-3M${u-3} ${v+1}v4M${u+8} ${v+1}v4" stroke="#5d7886" stroke-width="2.5" fill="none" stroke-linecap="round"/>`:"")};
+  return`<g transform="translate(${x} ${y}) scale(${(o.flip?-1:1)*(o.s||1)} ${o.s||1})"><g class="k ${o.b?"b":""}"><g transform="rotate(${o.tilt||0})">`
+  +o.legs.map(l=>limb(l,o.pants,10)+foot(l)).join("")+limb(la,o.coat,11)+mit(la)
+  +(o.pig?`<path d="M-13-72q-13 4-12 20M13-72q13 4 12 20" stroke="${o.hair}" stroke-width="7" fill="none" stroke-linecap="round"/>`:"")
+  +`<path d="M-10-60Q-20-40-19-23Q0-15 19-23Q20-40 10-60Z" fill="${o.coat}"/><path d="M-19-28Q0-19 19-28L19-21Q0-13-19-21Z" fill="${o.trim}"/><circle cx="2" cy="-44" r="2" fill="${o.trim}"/><circle cx="3" cy="-34" r="2" fill="${o.trim}"/>`
+  +`<ellipse cx="0" cy="-75" rx="14" ry="15" fill="${o.skin}"/><path d="M-13-79Q-15-70-12-66M13-79Q15-70 12-66" stroke="${o.hair}" stroke-width="4" fill="none" stroke-linecap="round"/>`
+  +`<path d="M-7-75q3-4 5 0M4-75q3-4 5 0" stroke="#3b0a1e" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M-4-69q5 7 9 0Z" fill="#8d1237"/><circle cx="-8" cy="-70" r="2.6" fill="#e8707f" opacity=".7"/><circle cx="10" cy="-70" r="2.6" fill="#e8707f" opacity=".7"/>`
+  +`<path d="M-15-76Q-17-96 0-96Q17-96 15-76Q8-86-2-86Q-10-85-15-76Z" fill="${o.hair}"/>`
+  +(o.bun?`<circle cx="-3" cy="-99" r="8" fill="${o.hair}"/><path d="M-10-75a5 5 0 1 0 10 0a5 5 0 1 0-10 0M2-75a5 5 0 1 0 10 0a5 5 0 1 0-10 0" stroke="#8d1237" stroke-width="1.5" fill="none"/>`:"")
+  +(o.hat?`<path d="M-15-84Q-8-108 14-106L22-94Q14-96 15-84Z" fill="#c22a4a"/><path d="M-15-84h30" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="22" cy="-92" r="5" fill="#fff"/>`:"")
+  +limb(ra,o.coat,11)+mit(ra)+`</g></g></g>`};
+const S=["#f3c9a5","#f6d6bd","#eebd96"],H=["#7a3b1d","#d98e32","#4a2a18","#b5612a"];
+const gift=(x,y,w,h,c,b)=>`<path d="M${x} ${y-h}h${w}v${h}h-${w}Z" fill="${c}"/><path d="M${x+w*.72} ${y-h}h${w*.28}v${h}h-${w*.28}Z" fill="#2c0417" opacity=".18"/><path d="M${x+w/2} ${y-h}v${h}" stroke="${b}" stroke-width="6"/><path d="M${x+w/2} ${y-h}q-16-14-17-2q3 5 17 2q14 3 17-2q-1-12-17 2Z" fill="${b}"/>`;
+const adult=(x,y,o)=>kid(x,y,{s:1.25,trim:"#fff3e0",pants:"#33384f",legs:[[[-7,-24],[-8,-5]],[[7,-24],[8,-5]]],...o});
+const down=[[-12,-54],[-22,-42],[-20,-28]],hold=[[12,-54],[24,-44],[34,-54]];
+$("room").innerHTML=
+ '<path d="M62 42h130v110H62Z" fill="#16264d" stroke="#fff3e0" stroke-width="9"/><path d="M62 128q40-22 70-6t60-8v38H62Z" fill="#fff"/><path d="M127 42v110M62 96h130" stroke="#fff3e0" stroke-width="5"/><g fill="#fff"><circle cx="86" cy="64" r="3"/><circle cx="108" cy="82" r="2"/><circle cx="150" cy="60" r="3"/><circle cx="172" cy="80" r="2"/><circle cx="146" cy="110" r="3"/></g>'
+ +'<path d="M940 84h220v122H940Z" fill="#8d3b34"/><path d="M940 108h220M940 132h220M940 156h220M940 180h220M975 84v24M1050 84v24M1125 84v24M960 108v24M1140 108v24M960 156v24M1140 156v24" stroke="#702a26" stroke-width="3"/><path d="M1000 206v-52q50-30 100 0v52Z" fill="#2c0417"/><path d="M1024 206q-8-30 14-44q0 14 10 14q2-18 12-26q0 18 12 26q12 12 2 30Z" fill="#e9831f"/><path d="M1038 206q-2-16 12-26q14 12 10 26Z" fill="#ffd166"/><path d="M926 72h248v14H926Z" fill="#fff3e0"/>'
+ +[0,1,2,3,4,5,6].map(i=>`<path d="M${946+i*32} 86h15v22q8 3 7 10h-15q-7-1-7-9Z" fill="${i%2?"#1f7a4d":"#c22a4a"}"/><path d="M${944+i*32} 86h19v7h-19Z" fill="#fff"/>`).join("")
+ +'<circle cx="800" cy="58" r="33" fill="#fff" stroke="#ffd166" stroke-width="7"/><path d="M800 58V36M800 58H784" stroke="#3b0a1e" stroke-width="5" stroke-linecap="round"/><g fill="#3b0a1e"><circle cx="800" cy="31" r="2"/><circle cx="827" cy="58" r="2"/><circle cx="800" cy="85" r="2"/><circle cx="773" cy="58" r="2"/></g>'
+ +'<path d="M588 200h24v28h-24Z" fill="#7a4a28"/><path d="M600 22L650 92H628L678 150H652L706 212H494L548 150H522L572 92H550Z" fill="#3f9a68"/><path d="M600 22L650 92H628L678 150H652L706 212H640Z" fill="#2f8257"/><path d="M564 88Q600 108 640 84M538 146Q600 176 664 142M516 200Q600 226 690 194" stroke="#ffd166" stroke-width="4" fill="none"/><path d="M600 2l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="#ffd166"/>'
+ +[[598,64],[582,120],[622,118],[600,146],[552,180],[646,176],[598,190],[566,160],[634,152]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="7" fill="${["#c22a4a","#fff","#7b4a9e"][i%3]}"/>`).join("")
+ +gift(478,238,46,38,"#c22a4a","#ffd166")+gift(528,242,38,56,"#2f7fa3","#fff")+gift(570,244,58,32,"#7b4a9e","#ffd166")+gift(632,242,40,50,"#e9a21f","#c22a4a")+gift(676,238,50,34,"#fff3e0","#c22a4a")+gift(484,200,32,24,"#1f7a4d","#fff")+gift(684,204,34,24,"#2f7fa3","#ffd166")
+ +'<path d="M340 226v-88q0-28 52-28t52 28v88Z" fill="#7b4a9e"/>'
+ +adult(392,216,{skin:S[1],hair:"#dcd8e2",bun:1,coat:"#c22a4a",pants:"#5b4a78",s:1.1,arms:[[[-12,-54],[-28,-46],[-38,-58]],[[12,-54],[28,-46],[38,-58]]]})
+ +'<path d="M334 180q0-12 13-12t13 12v50h-26ZM424 180q0-12 13-12t13 12v50h-26Z" fill="#65398a"/>'
+ +adult(240,236,{skin:S[0],hair:H[2],coat:"#2f7fa3",hat:1,arms:[down,hold]})+'<path d="M274 142h20l-3 32h-14Z" fill="#d8322f"/><path d="M286 146l8-24" stroke="#7cc49a" stroke-width="5" stroke-linecap="round"/>'
+ +adult(318,238,{skin:S[2],hair:H[1],pig:1,b:1,coat:"#e9a21f",arms:[down,[[12,-54],[24,-60],[30,-76]]]})
+ +adult(765,234,{skin:S[1],hair:H[0],b:1,coat:"#1f7a4d",arms:[[[-12,-54],[-20,-42],[-10,-36]],[[12,-54],[22,-42],[12,-36]]]})+gift(746,200,38,28,"#c22a4a","#fff")
+ +adult(850,238,{skin:S[0],hair:H[3],pig:1,flip:1,coat:"#7b4a9e",arms:[down,[[12,-54],[24,-60],[30,-76]]]})
+ +adult(925,236,{skin:S[2],hair:H[2],hat:1,flip:1,coat:"#c22a4a",arms:[down,hold]});
+const run=[[[-5,-24],[-18,-15],[-33,-22]],[[5,-24],[19,-20],[16,-5]]],run2=[[[-5,-24],[-8,-14],[-22,-6]],[[5,-24],[22,-26],[32,-14]]];
+$("kids").innerHTML=["#c22a4a","#e9a21f","#2f7fa3","#fff3e0","#7cc49a","#ffd166","#d98ac0"].map((c,i)=>kid(345+i*86,282-i%2*8,{s:.74,tilt:9,b:i%2,pig:i%2===0,hat:i===3,skin:S[i%3],hair:H[(i*3+1)%4],coat:c,trim:c==="#fff3e0"?"#c22a4a":"#fff3e0",pants:i%2?"#33384f":"#14513f",arms:i%2?[[[-12,-54],[-28,-62],[-34,-78]],[[12,-54],[28,-62],[36,-78]]]:[[[-12,-54],[-26,-46],[-36,-56]],[[12,-54],[24,-44],[36,-52]]],legs:i%2?run2:run})).join("");
+
+function start(d){let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY))}catch{}
+  s=ok(d&&d.s)?d.s:ok(saved)?saved:fresh();if(!s.on.includes(12))s.on.push(12);
+  if(d&&Array.isArray(d.past))past=d.past;draw()}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({s,past}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
