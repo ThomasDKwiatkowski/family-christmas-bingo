@@ -63,6 +63,7 @@ fieldset label:has(:focus-visible){outline:3px solid var(--pine);outline-offset:
 #board button:focus-visible{outline:4px solid var(--pine);outline-offset:-4px}
 .free svg{display:block;width:46%;margin:0 auto 2px}
 #actions{margin-top:22px}
+@media(max-width:400px){#board button{font-size:12px;padding:1px}#board button.free{font-size:11px}}
 </style>
 <main>
 <div class="bar"><fieldset id="goal"><legend>How to win</legend>
@@ -101,7 +102,7 @@ dialog p{font-size:18px}
 
 <script>
 {
-const T=["“Wait, whose turn is it?”","“Who is this one for?”","“I can return it if you don't like it”","“I bought it in both sizes”","“Oh, you shouldn't have!”","Presents hit hour two","Someone opens out of turn","Mystery gift, no tag","Two people bought the same gift","Small gift, giant box","Someone saves the bows","Gift lost in the wrapping paper","Bathroom break stops the circle","One last present behind the tree","All 7 kids in one photo","Kid opens someone else's gift","“No throwing things!”","Toy needs batteries, nobody has any","Kids put on a show","Tears over a toy","Something gets spilled","Bloody Mary before noon","Bloody Mary refill","“When are we eating?”","Too full from appetizers","Kid begs for a snack","Oven timer ignored","Someone hovers in the kitchen","Dinner after 9pm","“Must Be Santa” gets sung","Wrong words to “Must Be Santa”","“Must Be Santa” encore","Same family story, again","Group photo takes 10 tries","Matching pajamas","Someone dozes off at dinner","Grammy gives a big hug"];
+const T=["“Wait, whose turn is it?”","“Who is this one for?”","“I can return it if you don't like it”","“I bought it in both sizes”","Present opening hits hour four","Someone opens out of turn","Mystery gift, no tag","Two people bought the same gift","Small gift, giant box","Someone saves the bows","Gift lost in the wrapping paper","Bathroom break stops the gift circle","All 7 kids in one photo","Someone opens someone else's gift","“No throwing things!”","Toy needs batteries, nobody has any","Something gets spilled","Bloody Mary before noon","Bloody Mary refill","“When are we eating?”","Too full from appetizers","Kid begs for a snack","Oven timer ignored","Dinner after 9pm","“Must Be Santa” gets sung","Wrong words to “Must Be Santa”","Matching pajamas","Someone dozes off at dinner","Gift handed to the wrong person","Called by someone else's name","“There's a receipt in the box”","Elaborate backstory on a gift","Someone opens a gift from themself","Someone goes on a run","Gift scares a child","Mom worries the food is cold","Fireplace mishap","Popper missing its toy","Football game turned on the TV","Presents left over for tomorrow","Someone sings a Christmas carol","“Just a splash of orange juice”"];
 const WON=["That win was all wrapped up.","You've got the gift.","Bow down to the bingo champ.","Yule be bragging about this until dinner.","Now, whose turn is it?"];
 const KEY="family-christmas-bingo",$=i=>document.getElementById(i);
 let s=null,past=[];
